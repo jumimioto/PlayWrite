@@ -1,0 +1,46 @@
+# Node dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Build outputs
+dist/
+build/
+out/
+
+# Playwright artifacts & reports
+playwright-report/
+blob-report/
+test-results/
+playwright/.cache/
+
+# Allure results
+allure-results/
+allure-report/
+
+# Coverage
+coverage/
+.nyc_output/
+
+# Env & local config
+.env
+.env.*.local
+.DS_Store
+Thumbs.db
+
+# IDE/editor
+.vscode/
+.idea/
+*.iml
+
+# OS / misc
+*.log
+*.tmp
+*.swp
+*.swo
+

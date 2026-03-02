@@ -1,0 +1,25 @@
+{
+  "name": "playwrite-automation",
+  "version": "1.0.0",
+  "description": "Playwright end-to-end automation project with CI/CD and reporting.",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:report": "playwright test --reporter=html",
+    "test:allure": "playwright test --reporter=list,allure-playwright"
+  },
+  "keywords": [
+    "playwright",
+    "automation",
+    "e2e",
+    "testing"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "allure-playwright": "^3.0.0",
+    "typescript": "^5.7.0",
+    "ts-node": "^10.9.2"
+  }
+}
