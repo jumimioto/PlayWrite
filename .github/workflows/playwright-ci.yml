@@ -65,3 +65,65 @@ jobs:
           path: playwright-report
           retention-days: 7
 
+  api-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Install dependencies
+        run: |
+          npm install
+          npx playwright install --with-deps
+
+      - name: Restore & build WireMock server
+        run: |
+          dotnet restore mock/WireMockServer/WireMockServer.csproj
+          dotnet build mock/WireMockServer/WireMockServer.csproj -c Release --no-restore
+
+      - name: Start WireMock server
+        run: |
+          nohup dotnet run --project mock/WireMockServer/WireMockServer.csproj -- --port 9091 > wiremock.log 2>&1 &
+          for i in {1..30}; do
+            if curl -sf http://127.0.0.1:9091/api/health > /dev/null; then
+              echo "WireMock is up"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "WireMock did not start in time"
+          echo "---- wiremock.log ----"
+          cat wiremock.log || true
+          exit 1
+
+      - name: Run Playwright API tests (@api)
+        run: |
+          npx playwright test --grep "@api"
+
+      - name: Upload Playwright API HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-api-report
+          path: playwright-report
+          retention-days: 7
+
+      - name: Upload WireMock log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wiremock-log
+          path: wiremock.log
+          retention-days: 7
+
