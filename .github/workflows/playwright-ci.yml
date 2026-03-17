@@ -2,14 +2,14 @@ name: Playwright Tests (UI & API)
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
   pull_request:
-    branches: [ main, master ]
+    branches: [main, master]
 
 jobs:
-  ui-tests:
+  ui:
+    name: UI tests (@ui)
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -21,14 +21,13 @@ jobs:
 
       - name: Install dependencies
         run: |
-          npm install
+          npm ci || npm install
           npx playwright install --with-deps
 
-      - name: Run Playwright UI tests (@ui)
-        run: |
-          npx playwright test --grep "@ui"
+      - name: Run Playwright UI tests
+        run: npx playwright test --grep "@ui"
 
-      - name: Upload Playwright UI HTML report
+      - name: Upload UI HTML report
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -36,38 +35,9 @@ jobs:
           path: playwright-report
           retention-days: 7
 
-  api-tests:
+  api:
+    name: API tests (@api)
     runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Install dependencies
-        run: |
-          npm install
-          npx playwright install --with-deps
-
-      - name: Run Playwright API tests (@api)
-        run: |
-          npx playwright test --grep "@api"
-
-      - name: Upload Playwright API HTML report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-api-report
-          path: playwright-report
-          retention-days: 7
-
-  api-tests:
-    runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -84,7 +54,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          npm install
+          npm ci || npm install
           npx playwright install --with-deps
 
       - name: Restore & build WireMock server
@@ -93,6 +63,7 @@ jobs:
           dotnet build mock/WireMockServer/WireMockServer.csproj -c Release --no-restore
 
       - name: Start WireMock server
+        shell: bash
         run: |
           nohup dotnet run --project mock/WireMockServer/WireMockServer.csproj -- --port 9091 > wiremock.log 2>&1 &
           for i in {1..30}; do
@@ -107,11 +78,10 @@ jobs:
           cat wiremock.log || true
           exit 1
 
-      - name: Run Playwright API tests (@api)
-        run: |
-          npx playwright test --grep "@api"
+      - name: Run Playwright API tests
+        run: npx playwright test --grep "@api"
 
-      - name: Upload Playwright API HTML report
+      - name: Upload API HTML report
         if: always()
         uses: actions/upload-artifact@v4
         with:
