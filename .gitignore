@@ -37,10 +37,17 @@ Thumbs.db
 .vscode/
 .idea/
 *.iml
+.vs/
 
 # OS / misc
 *.log
 *.tmp
 *.swp
 *.swo
+
+# .NET build artifacts
+**/bin/
+**/obj/
+*.user
+*.suo
 
