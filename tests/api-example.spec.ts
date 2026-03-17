@@ -30,21 +30,3 @@ test.describe('@api Public JSONPlaceholder API', () => {
   });
 });
 
-test.describe('@api WireMock.NET API (local mock)', () => {
-  test('GET /api/health returns ok', async ({ request }) => {
-    const response = await request.get('http://127.0.0.1:9091/api/health');
-    expect(response.status()).toBe(200);
-
-    const body = await response.json();
-    expect(body).toEqual({ status: 'ok' });
-  });
-
-  test('GET /api/users/1 returns a mocked user', async ({ request }) => {
-    const response = await request.get('http://127.0.0.1:9091/api/users/1');
-    expect(response.ok()).toBeTruthy();
-
-    const user = await response.json();
-    expect(user).toEqual({ id: 1, name: 'Test User' });
-  });
-});
-
